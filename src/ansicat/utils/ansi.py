@@ -28,27 +28,50 @@ def apply_palette(text: str, palette: Palette) -> str:
             values = [int(part) if part else 0 for part in codes.split(";")]
 
         translated: list[str] = []
+        bold = False
+        faint = False
         for code in values:
-            if code in {0, 1, 2, 3, 4, 5, 7, 22, 23, 24, 25, 27}:
-                translated.append(str(code))
+            if code == 0:
+                bold = False
+                faint = False
+                translated.append("0")
+                continue
+            if code == 1:
+                bold = True
+                translated.append("1")
+                continue
+            if code == 2:
+                faint = True
+                translated.append("2")
+                continue
+            if code == 22:
+                bold = False
+                faint = False
+                translated.append("22")
                 continue
             if 30 <= code <= 37:
-                rgb = palette.get(code - 30)
+                idx = code - 30
+                if bold and idx < 8:
+                    idx += 8
+                rgb = palette.get(idx)
                 if rgb is not None:
                     translated.append(_to_24bit(rgb, foreground=True))
                 continue
             if 90 <= code <= 97:
-                rgb = palette.get(8 + code - 90)
+                idx = 8 + code - 90
+                rgb = palette.get(idx)
                 if rgb is not None:
                     translated.append(_to_24bit(rgb, foreground=True))
                 continue
             if 40 <= code <= 47:
-                rgb = palette.get(code - 40)
+                idx = code - 40
+                rgb = palette.get(idx)
                 if rgb is not None:
                     translated.append(_to_24bit(rgb, foreground=False))
                 continue
             if 100 <= code <= 107:
-                rgb = palette.get(8 + code - 100)
+                idx = 8 + code - 100
+                rgb = palette.get(idx)
                 if rgb is not None:
                     translated.append(_to_24bit(rgb, foreground=False))
                 continue
